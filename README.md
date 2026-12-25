@@ -58,6 +58,10 @@ dotnet user-secrets set --project CreazioneListe/CreazioneListe.csproj "Paths:TE
 
 Creare le cartelle e predisporre i database prima di utilizzare le funzioni. Per le variabili d'ambiente sostituire `:` con `__`; un elemento di un array si indica, ad esempio, con `QueryFilters__ExcludedClientCodes__0`.
 
+### Esportazione Excel
+
+Prima di generare file, impostare la variabile di ambiente `EPPlusLicense` per il processo dell'applicazione e riavviarlo. EPPlus 8 legge direttamente questo valore. Usare il formato previsto dalla propria licenza, ad esempio `Commercial:<chiave>` oppure, per uso non commerciale, `NonCommercialPersonal:<nome>` o `NonCommercialOrganization:<organizzazione>`. Tenere la chiave fuori dal repository.
+
 ### Contratto del database
 
 [database/schema.sql](database/schema.sql) contiene uno schema dimostrativo vuoto. Definisce nomi generici coerenti, tra cui `Pratiche`, `Assegnazioni`, `Fornitori`, `TipiAccertamento`, `Soggetti` e `RegistroFile`.

@@ -47,9 +47,10 @@ namespace CreazioneListe.Services
                                 {
                                     if (Convert.ToDouble(appData) == Convert.ToDouble(reader["DataAnnotazione"]))
                                     {
-                                        if (!string.IsNullOrWhiteSpace(reader["TestoAnnotazione"].ToString()))
+                                        var testo = reader["TestoAnnotazione"].ToString();
+                                        if (!string.IsNullOrWhiteSpace(testo))
                                         {
-                                            altre += reader["TestoAnnotazione"].ToString().Trim() + Environment.NewLine;
+                                            altre += testo.Trim() + Environment.NewLine;
                                         }
                                     }
                                 } while (reader.Read());

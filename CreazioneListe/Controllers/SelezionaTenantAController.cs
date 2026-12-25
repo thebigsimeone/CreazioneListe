@@ -90,7 +90,12 @@ namespace CreazioneListe.Controllers
             {
                 var richiesteExcel = new List<RichiestaExcel>();
                 var dataTables = new List<DataTable>();
-                FormData formData = null;
+                var oggi = DateTime.Today;
+                var formData = new FormData
+                {
+                    DaDataAff = oggi.AddDays(-7).ToString("yyyyMMdd"),
+                    DataAff = oggi.ToString("yyyyMMdd")
+                };
 
                 var richiesteDaUnire = new Dictionary<string, List<RichiestaExcel>>();
                 var dataTablesDaUnire = new Dictionary<string, List<DataTable>>();
@@ -108,14 +113,9 @@ namespace CreazioneListe.Controllers
                         Formato = formato.ElementAtOrDefault(i) ?? "B"
                     };
 
-                    formData = new FormData
-                    {
-                        DaDataAff = DateTime.Now.AddDays(-7).ToString("yyyyMMdd"),
-                        DataAff = DateTime.Now.ToString("yyyyMMdd"),
-                        NazCor = richiestaExcel.NazCor,
-                        CodCor = richiestaExcel.CodCor,
-                        CodAcc = richiestaExcel.CodAcc
-                    };
+                    formData.NazCor = richiestaExcel.NazCor;
+                    formData.CodCor = richiestaExcel.CodCor;
+                    formData.CodAcc = richiestaExcel.CodAcc;
 
                     var data = await _databaseService.GetSelectedAsync(richiestaExcel, formData, tenant);
                     richiestaExcel.TotRic = data.Rows.Count;

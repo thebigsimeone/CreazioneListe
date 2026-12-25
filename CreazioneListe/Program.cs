@@ -1,7 +1,7 @@
 using CreazioneListe.Interfaces;
 using CreazioneListe.Services;
 using Serilog;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
