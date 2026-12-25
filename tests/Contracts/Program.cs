@@ -43,6 +43,14 @@ Check(filter.FiltraColonne(data,new RichiestaExcel{CodAcc="VSA",CodCor="2"},"TEN
 var heirs=filter.FiltraColonne(data,new RichiestaExcel{CodAcc="VSA",CodCor="1",Formato="EREDI"},"TENANT_B");
 Check(heirs.Rows[0]["PrimoRigo"].ToString()!.Contains("DEMO-EREDE"),"heir export contract");
 
+var missing = data.Clone();
+missing.Rows.Add(missing.NewRow());
+var emptyExport = filter.FiltraColonne(missing, new RichiestaExcel { CodAcc = "VUT", Formato = "EREDI" }, "TENANT_A");
+var emptyRow = emptyExport.Rows[0];
+Check(emptyRow["Codice Fiscale"].ToString() == "N/A", "missing tax and VAT codes");
+Check(emptyRow.IsNull("TEL 1") && emptyRow.IsNull("TEL 2"), "missing telephone annotation");
+Check(emptyRow["PrimoRigo"].ToString()?.Trim() == "VUT", "skip lookups for missing subject codes");
+
 // Exercise SQL parameter construction without opening a database connection.
 var service=new DatabaseService(config,Microsoft.Extensions.Logging.Abstractions.NullLogger<DatabaseService>.Instance);
 var dates=typeof(DatabaseService).GetMethod("AddDateParameters",BindingFlags.NonPublic|BindingFlags.Static)!;

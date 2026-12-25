@@ -62,7 +62,6 @@ namespace CreazioneListe.Services
 
                     _logger.LogInformation("Creazione del file Excel: {FilePath}", filePath);
 
-                    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                     using (var package = new ExcelPackage())
                     {
                         var worksheet = package.Workbook.Worksheets.Add("Dati");

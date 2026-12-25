@@ -15,6 +15,11 @@ namespace CreazioneListe.Services
             _configuration = configuration;
         }
 
+        private static string LeggiTesto(DataRow row, string colonna) =>
+            row.Table.Columns.Contains(colonna) && !row.IsNull(colonna)
+                ? row[colonna].ToString()?.Trim() ?? string.Empty
+                : string.Empty;
+
         public DataTable FiltraColonne(DataTable dataTable, RichiestaExcel richiesta, string tenant)
         {
             var dataTableFiltrato = new DataTable();
@@ -62,7 +67,7 @@ namespace CreazioneListe.Services
                     newRow["Protocollo"] = "N/A";
                 }
 
-                string codiceFiscale = string.Empty;
+                var partitaIva = LeggiTesto(row, "PartitaIva");
 
                 // Aggiungi la colonna "Partita Iva" se CodAcc è "VSA"
                 if (richiesta.CodAcc == "VSA")
@@ -73,7 +78,7 @@ namespace CreazioneListe.Services
                     }
                     if (dataTable.Columns.Contains("PartitaIva"))
                     {
-                        newRow["Partita iva"] = row["PartitaIva"]?.ToString().Trim(); // Rimuove spazi superflui
+                        newRow["Partita iva"] = partitaIva;
                     }
                 }
 
@@ -98,7 +103,7 @@ namespace CreazioneListe.Services
 
                     if (dataTable.Columns.Contains("TestoAnnotazione"))
                     {
-                        string ic6tesValue = row["TestoAnnotazione"]?.ToString().Trim();
+                        var ic6tesValue = LeggiTesto(row, "TestoAnnotazione");
 
                         if (!string.IsNullOrEmpty(ic6tesValue))
                         {
@@ -120,14 +125,9 @@ namespace CreazioneListe.Services
                 }
 
                 // Se CodiceFiscale è vuoto, utilizza PartitaIva come Codice Fiscale
-                if (dataTable.Columns.Contains("CodiceFiscale") && !string.IsNullOrWhiteSpace(row["CodiceFiscale"].ToString()))
-                {
-                    codiceFiscale = row["CodiceFiscale"].ToString().Trim();
-                }
-                else if (dataTable.Columns.Contains("PartitaIva") && !string.IsNullOrWhiteSpace(row["PartitaIva"].ToString()))
-                {
-                    codiceFiscale = row["PartitaIva"].ToString().Trim();
-                }
+                var codiceFiscale = LeggiTesto(row, "CodiceFiscale");
+                if (codiceFiscale.Length == 0)
+                    codiceFiscale = partitaIva;
 
                 // Assegna il valore al Codice Fiscale
                 newRow["Codice Fiscale"] = string.IsNullOrEmpty(codiceFiscale) ? "N/A" : codiceFiscale;
@@ -218,14 +218,16 @@ namespace CreazioneListe.Services
                         primoRigo += $"{row["ProvinciaResidenza"]} ";
                     }
 
-                    if (dataTable.Columns.Contains("SoggettoCodice"))
+                    var soggettoCodice = LeggiTesto(row, "SoggettoCodice");
+                    if (soggettoCodice.Length > 0)
                     {
-                        primoRigo += _moduloService.LeggiModuloTesto(row["SoggettoCodice"].ToString(), "003", tenant);
+                        primoRigo += _moduloService.LeggiModuloTesto(soggettoCodice, "003", tenant);
                     }
 
-                    if (dataTable.Columns.Contains("CodiceSoggetto"))
+                    var codiceSoggetto = LeggiTesto(row, "CodiceSoggetto");
+                    if (codiceSoggetto.Length > 0)
                     {
-                        var erediHtml = _moduloService.LeggiEredi(row["CodiceSoggetto"].ToString(), primoRigo, tenant);
+                        var erediHtml = _moduloService.LeggiEredi(codiceSoggetto, primoRigo, tenant);
                         newRow["PrimoRigo"] = erediHtml;
                     }
                     else
